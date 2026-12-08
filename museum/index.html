@@ -1,0 +1,707 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Consumer VOICE — 44 Years Archive Corridor (2026–1983)</title>
+  <style>
+    :root {
+      --bg-deep: #0d131a;
+      --bg-panel: #151e28;
+      --bg-card: #1b2734;
+      --ink-primary: #f4f1ea;
+      --ink-muted: #a7b4c2;
+      --accent-gold: #d4a34a;
+      --accent-teal: #2a9d8f;
+      --accent-coral: #e06d53;
+      --door-wood: #2d1f18;
+      --door-trim: #5c4033;
+      --border-subtle: rgba(244, 241, 234, 0.12);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: radial-gradient(circle at 50% 15%, #1a2634 0%, var(--bg-deep) 70%);
+      color: var(--ink-primary);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    header {
+      padding: 1.25rem 2rem;
+      border-bottom: 1px solid var(--border-subtle);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+      align-items: center;
+      justify-content: space-between;
+      background: rgba(13, 19, 26, 0.85);
+      backdrop-filter: blur(10px);
+      position: sticky;
+      top: 0;
+      z-index: 30;
+    }
+
+    .brand-title {
+      font-size: 1.2rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+    }
+
+    .brand-title span {
+      color: var(--accent-gold);
+    }
+
+    .brand-sub {
+      font-size: 0.85rem;
+      color: var(--ink-muted);
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      align-items: center;
+    }
+
+    select, button {
+      background: var(--bg-card);
+      color: var(--ink-primary);
+      border: 1px solid var(--border-subtle);
+      padding: 0.5rem 0.85rem;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    button:hover, select:hover {
+      border-color: var(--accent-gold);
+    }
+
+    button.primary {
+      background: var(--accent-gold);
+      color: #111;
+      font-weight: 600;
+      border-color: var(--accent-gold);
+    }
+
+    .scrubber-bar {
+      padding: 0.75rem 2rem;
+      border-bottom: 1px solid var(--border-subtle);
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      background: rgba(21, 30, 40, 0.7);
+      font-size: 0.85rem;
+    }
+
+    .scrubber-bar input[type="range"] {
+      flex: 1;
+      accent-color: var(--accent-gold);
+      cursor: pointer;
+    }
+
+    /* Museum Corridor Stage */
+    .corridor-stage {
+      position: relative;
+      height: 520px;
+      perspective: 1100px;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-bottom: 1px solid var(--border-subtle);
+      background:
+        linear-gradient(to bottom, rgba(13,19,26,0.92) 0%, rgba(24,35,48,0.35) 50%, rgba(10,14,19,0.96) 100%),
+        repeating-linear-gradient(90deg, rgba(255,255,255,0.02) 0px, rgba(255,255,255,0.02) 1px, transparent 1px, transparent 120px);
+    }
+
+    .corridor-floor {
+      position: absolute;
+      bottom: 0;
+      left: -20%;
+      right: -20%;
+      height: 150px;
+      background: linear-gradient(to bottom, rgba(212, 163, 74, 0.08), rgba(0, 0, 0, 0.75));
+      transform: rotateX(68deg);
+      transform-origin: bottom;
+      pointer-events: none;
+    }
+
+    .doors-track {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .archive-door {
+      position: absolute;
+      width: 210px;
+      height: 340px;
+      background: linear-gradient(160deg, #3a271e 0%, var(--door-wood) 65%, #1d130e 100%);
+      border: 4px solid var(--door-trim);
+      border-radius: 10px 10px 4px 4px;
+      box-shadow: 0 22px 45px rgba(0, 0, 0, 0.65), inset 0 0 0 1px rgba(212, 163, 74, 0.25);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 1.15rem 1rem;
+      cursor: pointer;
+      transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.4s ease, filter 0.4s ease;
+      user-select: none;
+    }
+
+    .archive-door.focused {
+      border-color: var(--accent-gold);
+      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.8), 0 0 28px rgba(212, 163, 74, 0.28);
+    }
+
+    .year-plaque {
+      background: linear-gradient(135deg, #e5be73, #b5832d);
+      color: #161108;
+      font-weight: 800;
+      font-size: 1.35rem;
+      padding: 0.35rem 0.9rem;
+      border-radius: 6px;
+      letter-spacing: 0.05em;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+    }
+
+    .door-panel-inset {
+      width: 100%;
+      flex: 1;
+      margin: 0.85rem 0;
+      border: 1px solid rgba(244, 241, 234, 0.16);
+      border-radius: 6px;
+      padding: 0.75rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      background: rgba(0, 0, 0, 0.22);
+      text-align: center;
+    }
+
+    .era-tag {
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--accent-teal);
+      font-weight: 700;
+    }
+
+    .door-headline {
+      font-size: 0.9rem;
+      line-height: 1.35;
+      color: var(--ink-primary);
+      font-weight: 600;
+    }
+
+    .door-cta {
+      font-size: 0.75rem;
+      color: var(--accent-gold);
+      font-weight: 600;
+    }
+
+    .doorknob {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, #ffe3a3, #9c6f21);
+      align-self: flex-end;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.6);
+    }
+
+    .corridor-nav-overlay {
+      position: absolute;
+      bottom: 1rem;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      gap: 0.75rem;
+      z-index: 20;
+    }
+
+    /* Exhibit Drawer / Detail Card */
+    .exhibit-section {
+      max-width: 1040px;
+      margin: 2rem auto;
+      padding: 0 1.5rem 3rem;
+    }
+
+    .exhibit-card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-subtle);
+      border-radius: 14px;
+      padding: 1.75rem;
+      box-shadow: 0 14px 35px rgba(0, 0, 0, 0.35);
+    }
+
+    .exhibit-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+      align-items: center;
+      margin-bottom: 0.75rem;
+    }
+
+    .badge {
+      font-size: 0.75rem;
+      padding: 0.25rem 0.65rem;
+      border-radius: 999px;
+      background: rgba(212, 163, 74, 0.15);
+      color: var(--accent-gold);
+      border: 1px solid rgba(212, 163, 74, 0.35);
+      font-weight: 600;
+    }
+
+    .exhibit-card h2 {
+      font-size: 1.55rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .exhibit-card p {
+      color: var(--ink-muted);
+      line-height: 1.65;
+      margin-bottom: 1.25rem;
+    }
+
+    .archive-highlights {
+      list-style: none;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 0.85rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .archive-highlights li {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+      padding: 0.9rem;
+      font-size: 0.9rem;
+      line-height: 1.45;
+    }
+
+    .exhibit-link {
+      display: inline-block;
+      color: #111;
+      background: var(--accent-gold);
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 0.88rem;
+      padding: 0.6rem 1.1rem;
+      border-radius: 8px;
+    }
+
+    @media (max-width: 640px) {
+      .corridor-stage { height: 460px; }
+      .archive-door { width: 175px; height: 300px; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <div class="brand-title">Consumer VOICE <span>Archive Corridor</span></div>
+      <div class="brand-sub">44 Years of Consumer Empowerment (Reverse Chronology: 2026 → 1983)</div>
+    </div>
+    <div class="controls">
+      <select id="themeFilter" aria-label="Filter archive doors by theme">
+        <option value="ALL">All Themes (1983–2026)</option>
+        <option value="DIGITAL_AI">Digital, AI & Modern Campaigns</option>
+        <option value="LEGAL_POLICY">Legal Action & Policy Advocacy</option>
+        <option value="TESTING_MEDIA">Comparative Testing & VOICE Magazine</option>
+        <option value="FOUNDATIONS">Foundations & Early Milestones</option>
+      </select>
+      <button id="jumpLatest">Latest (2026)</button>
+      <button id="jumpOrigin">Origin (1983)</button>
+    </div>
+  </header>
+
+  <div class="scrubber-bar">
+    <span>Corridor Position:</span>
+    <input id="yearScrubber" type="range" min="0" max="0" value="0" aria-label="Scrub through archive years" />
+    <strong id="scrubberLabel">2026</strong>
+  </div>
+
+  <section class="corridor-stage" id="corridorStage" aria-label="Archive corridor of years">
+    <div class="doors-track" id="doorsTrack"></div>
+    <div class="corridor-floor"></div>
+    <div class="corridor-nav-overlay">
+      <button id="prevDoorBtn">← Newer Year</button>
+      <button class="primary" id="openDoorBtn">Open Selected Door</button>
+      <button id="nextDoorBtn">Older Year →</button>
+    </div>
+  </section>
+
+  <section class="exhibit-section">
+    <article class="exhibit-card" id="exhibitCard" aria-live="polite"></article>
+  </section>
+
+  <script>
+    // Key milestones in reverse chronology (2026 down to 1983)
+    const ARCHIVE_YEARS = [
+      {
+        year: 2026,
+        era: "Year 44 • AI & Renewal",
+        theme: "DIGITAL_AI",
+        title: "44th Year: Resuming Product Testing & Global AI Fiduciary Recognition",
+        summary: "Marking 44 years of consumer education, Consumer VOICE resumes comparative product testing initiatives, advances the Ease of Vehicle Ownership Index 2026 and Green Action Week 2026, and is featured in Consumers International's report on agentic commerce with the principle that consumer-facing AI agents must act as strict digital fiduciaries.",
+        highlights: [
+          "Featured in Consumers International's 'Whose Side Is the Agent On?' report (Page 32, Annex B)",
+          "Resumption of product testing momentum in Consumer VOICE's 44th year",
+          "Campaigns spanning Ease of Vehicle Ownership Index 2026, Green Action Week 2026, and Zero Irresponsible Drinking"
+        ],
+        url: "https://consumer-voice.org/"
+      },
+      {
+        year: 2025,
+        era: "43rd Year • Health & Sustainability",
+        theme: "DIGITAL_AI",
+        title: "Expanding Public Health, Road Safety & Digital Tools",
+        summary: "Strengthened national and state-level road safety research, alcohol harm-reduction outreach, Green Action Week sustainability drives, and digital consumer tools including Consumer Mitra and Food Scanner.",
+        highlights: [
+          "National and state-level road safety research and stakeholder dialogues",
+          "Green Action Week 2025 and consumer awareness video repositories",
+          "Growth of digital consumer assistance and food label literacy tools"
+        ],
+        url: "https://consumer-voice.org/campaigns/public-health/"
+      },
+      {
+        year: 2023,
+        era: "40th Anniversary Milestone",
+        theme: "LEGAL_POLICY",
+        title: "Four Decades of VOICE: From Campus Petition to National Advocacy",
+        summary: "Reflected on 40 years since VOICE began at Delhi School of Economics in April 1983 while addressing modern digital commerce, tobacco control (WNTD 2023), e-waste, and consumer protection in the digital age.",
+        highlights: [
+          "40-year retrospective tracing VOICE's roots to Delhi School of Economics",
+          "World No Tobacco Day (WNTD) 2023 and sustainability initiatives",
+          "Bridging traditional product safety with modern digital consumer protection"
+        ],
+        url: "https://consumer-voice.org/guest-column/40-years-of-voice-the-beginning/"
+      },
+      {
+        year: 2022,
+        era: "Food Labeling & Rights",
+        theme: "LEGAL_POLICY",
+        title: "Right to Choose Healthy Foods & Front-of-Pack Labeling Advocacy",
+        summary: "Advocated for clearer, consumer-friendly food labeling and nutritional transparency so citizens can make informed everyday food choices.",
+        highlights: [
+          "Right to Choose Healthy Foods and food labeling campaigns",
+          "Green Action Week and tobacco intervention outreach",
+          "Focus on empowering households to read beyond front-of-pack claims"
+        ],
+        url: "https://consumer-voice.org/campaigns/right-to-choose-healthy-foods/"
+      },
+      {
+        year: 2020,
+        era: "Nutrition & Pandemic Era",
+        theme: "DIGITAL_AI",
+        title: "Trans-Fat Elimination & Pre-Owned Vehicle Market Research",
+        summary: "Advanced campaigns for trans-fat-free environments for children while studying shifting consumer behavior in India's pre-owned car market during COVID-19.",
+        highlights: [
+          "TransFatFree initiatives protecting children's health",
+          "Study on COVID-19's impact on the pre-owned car market",
+          "Sustained digital outreach during pandemic lockdowns"
+        ],
+        url: "https://consumer-voice.org/transfatfreechildren/"
+      },
+      {
+        year: 2017,
+        era: "Housing, Mobility & Telecom",
+        theme: "LEGAL_POLICY",
+        title: "Real Estate Law, Motor Vehicles Bill & Telecom Quality of Service",
+        summary: "Submitted memoranda and reports to central ministries and regulators—including real estate protections for homebuyers, the Motor Vehicle Amendment Bill, TRAI Quality of Internet Services, and digital literacy.",
+        highlights: [
+          "Memorandum to Urban Development on real estate law enforcement for homebuyers",
+          "Petition supporting the Motor Vehicle Amendment Bill (2017)",
+          "TRAI submission on Quality of Internet Services & Digital Literacy Initiative"
+        ],
+        url: "https://consumer-voice.org/journey-so-far/"
+      },
+      {
+        year: 2013,
+        era: "Supreme Court Landmark",
+        theme: "LEGAL_POLICY",
+        title: "Writ Petition Against Milk Adulteration",
+        summary: "Consumer VOICE filed a writ petition against milk adulteration, prompting the Supreme Court to direct amendments to strengthen penalties—including life imprisonment for severe milk adulteration.",
+        highlights: [
+          "High-impact public interest litigation on food safety",
+          "Supreme Court directive on tougher statutory penalties for adulteration",
+          "Reinforced Consumer VOICE's role in public health jurisprudence"
+        ],
+        url: "https://consumer-voice.org/journey-so-far/"
+      },
+      {
+        year: 2010,
+        era: "Vernacular Reach",
+        theme: "TESTING_MEDIA",
+        title: "Monthly Hindi Magazine Printing Begins",
+        summary: "Expanded consumer education in Hindi on a monthly print schedule, broadening access to comparative test findings and consumer rights guidance.",
+        highlights: [
+          "Monthly Hindi edition of Consumer VOICE magazine",
+          "Deeper vernacular reach across Hindi-speaking consumer markets"
+        ],
+        url: "https://join.consumer-voice.org/"
+      },
+      {
+        year: 2006,
+        era: "Publishing & Leadership",
+        theme: "TESTING_MEDIA",
+        title: "Monthly English Magazine & Leadership Expansion (2006–2007)",
+        summary: "Transitioned the English edition of Consumer VOICE magazine to monthly publication in 2006, followed by Ashim Sanyal joining as COO in 2007.",
+        highlights: [
+          "Consumer VOICE English magazine becomes monthly (2006)",
+          "Ashim Sanyal joins as COO (2007) to scale operations and advocacy"
+        ],
+        url: "https://consumer-voice.org/journey-so-far/"
+      },
+      {
+        year: 2001,
+        era: "Digital & Food Markings",
+        theme: "DIGITAL_AI",
+        title: "Consumer VOICE Website Launched & Veg/Non-Veg Dot Advocacy",
+        summary: "Launched the Consumer VOICE website in 2001 and contributed to the introduction of Green Dot (vegetarian) and Brown Dot (non-vegetarian) markings on packaged food.",
+        highlights: [
+          "Official website launched in 2001",
+          "Green Dot and Brown Dot food labeling standards initiated"
+        ],
+        url: "https://consumer-voice.org/"
+      },
+      {
+        year: 1999,
+        era: "Bottled Water & VOICE Society",
+        theme: "TESTING_MEDIA",
+        title: "Mandatory ISI Marking on Bottled Natural Mineral Water",
+        summary: "Testing of 13 bottled natural mineral water brands and Consumer VOICE's recommendations helped trigger mandatory ISI certification, alongside the registration of VOICE Society.",
+        highlights: [
+          "Empirical testing of 13 bottled natural mineral water brands",
+          "Mandatory ISI marking push by health and consumer affairs ministries",
+          "VOICE Society registered in 1999"
+        ],
+        url: "https://consumer-voice.org/journey-so-far/"
+      },
+      {
+        year: 1997,
+        era: "Global & Magazine Milestone",
+        theme: "TESTING_MEDIA",
+        title: "Bi-Monthly Magazine Launch & Consumers International Membership",
+        summary: "Began publishing the bi-monthly English Consumer VOICE magazine (with Roopa Vajpeyi as honorary editor) and joined Consumers International.",
+        highlights: [
+          "Bi-monthly Consumer VOICE magazine launched in 1997",
+          "Admitted as a member of Consumers International"
+        ],
+        url: "https://join.consumer-voice.org/"
+      },
+      {
+        year: 1991,
+        era: "Comparative Testing Era",
+        theme: "TESTING_MEDIA",
+        title: "Comparative Product Testing Begins (1991–1993)",
+        summary: "Following the Sathi Nair Committee recommendations, comparative product testing began in 1991, leading to early consumer buying guides such as the Colour TV guide (1993).",
+        highlights: [
+          "Comparative product testing initiated in 1991",
+          "Early consumer buying guides published (including Colour TVs in 1993)"
+        ],
+        url: "https://consumer-voice.org/journey-so-far/"
+      },
+      {
+        year: 1986,
+        era: "Institutionalization",
+        theme: "FOUNDATIONS",
+        title: "Registered as a Public Charitable Trust (1986–1988)",
+        summary: "Registered as a charitable trust in June 1986 with Justice V.M. Tarkunde and Prof. P.K. Ghosh among founder donors, and recognized under the MRTP Act in 1988.",
+        highlights: [
+          "Registered as a Public Charitable Trust in June 1986",
+          "Recognized under the MRTP Act in 1988; testing proposals for ERTL labs"
+        ],
+        url: "https://consumer-voice.org/journey-so-far/"
+      },
+      {
+        year: 1985,
+        era: "Early Consumer Litigation",
+        theme: "LEGAL_POLICY",
+        title: "VOICE vs. Maruti Udyog",
+        summary: "Challenged unfair allotment practices in VOICE vs. Maruti Udyog, where the Supreme Court stayed out-of-turn car allotments.",
+        highlights: [
+          "Supreme Court stay on out-of-turn allotments in VOICE vs. Maruti Udyog",
+          "Built early precedent for holding major market players accountable"
+        ],
+        url: "https://consumer-voice.org/journey-so-far/"
+      },
+      {
+        year: 1983,
+        era: "Where It Began",
+        theme: "FOUNDATIONS",
+        title: "Founded at Delhi School of Economics (1983–1984)",
+        summary: "Founded in April 1983 by Prof. Shri Ram Khanna and students at Delhi School of Economics—taking the name VOICE from a student's branding slip—and filing early MRTPC cases against Bharat TV and ITC.",
+        highlights: [
+          "Born in April 1983 at Delhi School of Economics, University of Delhi",
+          "Name 'VOICE' chosen from a student's branding class suggestion",
+          "Early MRTPC filings against Bharat TV (1983) and ITC (1984)"
+        ],
+        url: "https://consumer-voice.org/guest-column/40-years-of-voice-the-beginning/"
+      }
+    ];
+
+    let filteredDoors = [...ARCHIVE_YEARS];
+    let activeIndex = 0;
+
+    const doorsTrack = document.getElementById("doorsTrack");
+    const exhibitCard = document.getElementById("exhibitCard");
+    const themeFilter = document.getElementById("themeFilter");
+    const yearScrubber = document.getElementById("yearScrubber");
+    const scrubberLabel = document.getElementById("scrubberLabel");
+
+    function renderCorridor() {
+      doorsTrack.innerHTML = "";
+      yearScrubber.max = Math.max(0, filteredDoors.length - 1);
+      yearScrubber.value = activeIndex;
+
+      if (filteredDoors.length === 0) {
+        doorsTrack.innerHTML = `<p style="color:var(--ink-muted)">No archive doors match this filter.</p>`;
+        exhibitCard.innerHTML = `<p>Select another theme to explore the archive corridor.</p>`;
+        scrubberLabel.textContent = "—";
+        return;
+      }
+
+      const currentItem = filteredDoors[activeIndex];
+      scrubberLabel.textContent = `${currentItem.year} (${activeIndex + 1}/${filteredDoors.length})`;
+
+      filteredDoors.forEach((item, idx) => {
+        const offset = idx - activeIndex;
+        const absOffset = Math.abs(offset);
+
+        // Hide distant doors to keep perspective clean and performant
+        if (absOffset > 4) return;
+
+        const door = document.createElement("div");
+        door.className = `archive-door ${offset === 0 ? "focused" : ""}`;
+
+        const translateX = offset * 235;
+        const translateZ = -absOffset * 150;
+        const rotateY = offset * -14;
+        const scale = Math.max(0.62, 1 - absOffset * 0.11);
+        const opacity = offset === 0 ? 1 : Math.max(0.22, 0.85 - absOffset * 0.2);
+
+        door.style.transform = `translateX(${translateX}px) translateZ(${translateZ}px) rotateY(${rotateY}deg) scale(${scale})`;
+        door.style.opacity = opacity;
+        door.style.zIndex = 20 - absOffset;
+        door.setAttribute("role", "button");
+        door.setAttribute("tabindex", "0");
+        door.setAttribute("aria-label", `Archive door for year ${item.year}: ${item.title}`);
+
+        door.innerHTML = `
+          <div class="year-plaque">${item.year}</div>
+          <div class="door-panel-inset">
+            <div class="era-tag">${item.era}</div>
+            <div class="door-headline">${item.title}</div>
+            <div class="door-cta">${offset === 0 ? "Click to Inspect" : "Step to Door"}</div>
+          </div>
+          <div class="doorknob" aria-hidden="true"></div>
+        `;
+
+        door.addEventListener("click", () => {
+          if (idx === activeIndex) {
+            exhibitCard.scrollIntoView({ behavior: "smooth", block: "nearest" });
+          } else {
+            activeIndex = idx;
+            renderCorridor();
+          }
+        });
+
+        door.addEventListener("keydown", (e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            activeIndex = idx;
+            renderCorridor();
+          }
+        });
+
+        doorsTrack.appendChild(door);
+      });
+
+      renderExhibit(currentItem);
+    }
+
+    function renderExhibit(item) {
+      const highlightsHtml = item.highlights
+        .map((h) => `<li>${h}</li>`)
+        .join("");
+
+      exhibitCard.innerHTML = `
+        <div class="exhibit-meta">
+          <span class="badge">ARCHIVE YEAR ${item.year}</span>
+          <span style="color:var(--ink-muted); font-size:0.85rem;">${item.era}</span>
+        </div>
+        <h2>${item.title}</h2>
+        <p>${item.summary}</p>
+        <ul class="archive-highlights">${highlightsHtml}</ul>
+        <a class="exhibit-link" href="${item.url}" target="_blank" rel="noopener noreferrer">
+          Explore Related Archive on Consumer VOICE →
+        </a>
+      `;
+    }
+
+    function stepDoor(delta) {
+      const next = activeIndex + delta;
+      if (next >= 0 && next < filteredDoors.length) {
+        activeIndex = next;
+        renderCorridor();
+      }
+    }
+
+    document.getElementById("prevDoorBtn").addEventListener("click", () => stepDoor(-1));
+    document.getElementById("nextDoorBtn").addEventListener("click", () => stepDoor(1));
+    document.getElementById("openDoorBtn").addEventListener("click", () => {
+      exhibitCard.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    });
+
+    document.getElementById("jumpLatest").addEventListener("click", () => {
+      activeIndex = 0;
+      renderCorridor();
+    });
+
+    document.getElementById("jumpOrigin").addEventListener("click", () => {
+      activeIndex = Math.max(0, filteredDoors.length - 1);
+      renderCorridor();
+    });
+
+    yearScrubber.addEventListener("input", (e) => {
+      activeIndex = Number(e.target.value);
+      renderCorridor();
+    });
+
+    themeFilter.addEventListener("change", (e) => {
+      const val = e.target.value;
+      filteredDoors = val === "ALL"
+        ? [...ARCHIVE_YEARS]
+        : ARCHIVE_YEARS.filter((d) => d.theme === val);
+      activeIndex = 0;
+      renderCorridor();
+    });
+
+    document.getElementById("corridorStage").addEventListener("wheel", (e) => {
+      if (Math.abs(e.deltaY) > 15 || Math.abs(e.deltaX) > 15) {
+        e.preventDefault();
+        const dir = (e.deltaY || e.deltaX) > 0 ? 1 : -1;
+        stepDoor(dir);
+      }
+    }, { passive: false });
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowRight") stepDoor(1);
+      if (e.key === "ArrowLeft") stepDoor(-1);
+    });
+
+    renderCorridor();
+  </script>
+</body>
+</html>
